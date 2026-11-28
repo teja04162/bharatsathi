@@ -169,6 +169,10 @@ export default function App() {
       setApiAvailable(false);
       result = localBill(number);
     }
+    const localPayment = readLocalPayments().find((record) => record.consumerNumber === number);
+    if (result && localPayment) {
+      result = { ...result, status: "Paid", payment: localPayment };
+    }
     return result;
   };
 
@@ -193,6 +197,13 @@ export default function App() {
     if (!consumerNumber || !bill) {
       setStep("consumer");
       say(t.needNumber);
+      return;
+    }
+    if (readLocalPayments().some((record) => record.consumerNumber === consumerNumber)) {
+      setProcessing(false);
+      setStep("already_paid");
+      setBill((current) => ({ ...current, status: "Paid" }));
+      say(t.alreadyPaid);
       return;
     }
     setStep("processing");
@@ -236,8 +247,12 @@ export default function App() {
         paidAt: new Date().toISOString(),
         status: "Simulated"
       };
-      localStorage.setItem(PAYMENT_KEY, JSON.stringify([...localPayments, paymentResult]));
     }
+    const localPayments = readLocalPayments();
+    localStorage.setItem(
+      PAYMENT_KEY,
+      JSON.stringify([...localPayments, paymentResult])
+    );
     setPayment(paymentResult);
     setBill((current) => ({ ...current, status: "Paid" }));
     setProcessing(false);
