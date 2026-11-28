@@ -5,9 +5,12 @@ import path from "node:path";
 import test from "node:test";
 import { createApp } from "../server/index.js";
 import { isElectricityIntent, isNo, isYes, normalizeDigits } from "../src/assistant.js";
-import vercelHandler from "../api/[...route].js";
+import healthHandler from "../api/health.js";
+import billHandler from "../api/bills/[consumerNumber].js";
+import paymentsHandler from "../api/payments.js";
+import paymentHandler from "../api/payments/[transactionId].js";
 
-async function withVercelApi(method, url, body) {
+async function withVercelApi(handler, method, url, body) {
   const response = {
     statusCode: 200,
     headers: {},
@@ -23,7 +26,7 @@ async function withVercelApi(method, url, body) {
       return this;
     }
   };
-  vercelHandler({ method, url, body }, response);
+  handler({ method, url, body }, response);
   return response;
 }
 
@@ -119,22 +122,37 @@ test("payment endpoint validates consumer numbers and rejects unknown records", 
 });
 
 test("Vercel API handler supports bill lookup and simulated payment", async () => {
-  const health = await withVercelApi("GET", "/api/health");
+  const health = await withVercelApi(healthHandler, "GET", "/api/health");
   assert.equal(health.statusCode, 200);
   assert.equal(health.payload.status, "ok");
 
-  const bill = await withVercelApi("GET", "/api/bills/1234567890");
+  const bill = await withVercelApi(billHandler, "GET", "/api/bills/1234567890");
   assert.equal(bill.statusCode, 200);
   assert.equal(bill.payload.customerName, "Ravi Kumar");
   assert.equal(bill.payload.amount, 850);
 
-  const payment = await withVercelApi("POST", "/api/payments", { consumerNumber: "1234567890" });
+  const payment = await withVercelApi(
+    paymentsHandler,
+    "POST",
+    "/api/payments",
+    { consumerNumber: "1234567890" }
+  );
   assert.equal(payment.statusCode, 201);
   assert.equal(payment.payload.status, "Simulated");
 
-  const duplicate = await withVercelApi("POST", "/api/payments", { consumerNumber: "1234567890" });
+  const duplicate = await withVercelApi(
+    paymentsHandler,
+    "POST",
+    "/api/payments",
+    { consumerNumber: "1234567890" }
+  );
   assert.equal(duplicate.statusCode, 409);
 
-  const paidBill = await withVercelApi("GET", "/api/bills/1234567890");
-  assert.equal(paidBill.payload.status, "Paid");
+  const receipt = await withVercelApi(
+    paymentHandler,
+    "GET",
+    `/api/payments/${payment.payload.transactionId}`
+  );
+  assert.equal(receipt.statusCode, 200);
+  assert.equal(receipt.payload.consumerNumber, "1234567890");
 });
