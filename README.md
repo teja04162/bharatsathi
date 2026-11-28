@@ -24,6 +24,16 @@ npm start
 
 Then open `http://localhost:3001`. Set `PORT` in the environment to use a different backend port. `.env.example` documents the optional setting.
 
+## Run with Docker
+
+Docker Compose builds and starts the production app at `http://localhost:3001`:
+
+```bash
+docker compose up --build
+```
+
+The Compose file defines one service because Express serves both the built React frontend and the API. Demo payment data is persisted under `server/data` on the host. Stop the container with `Ctrl+C`; run `docker compose down` to remove the container.
+
 ## Voice flow
 
 1. Select the language and tap the microphone, or type into the message field.
