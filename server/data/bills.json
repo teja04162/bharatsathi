@@ -1,0 +1,42 @@
+[
+  {
+    "consumerNumber": "1234567890",
+    "customerName": "Ravi Kumar",
+    "amount": 850,
+    "dueDate": "2026-12-05",
+    "status": "Unpaid",
+    "provider": "Demo Electricity Board"
+  },
+  {
+    "consumerNumber": "2345678901",
+    "customerName": "Lakshmi Devi",
+    "amount": 1240,
+    "dueDate": "2026-12-12",
+    "status": "Unpaid",
+    "provider": "Demo Electricity Board"
+  },
+  {
+    "consumerNumber": "3456789012",
+    "customerName": "Mohammed Irfan",
+    "amount": 675,
+    "dueDate": "2026-12-18",
+    "status": "Unpaid",
+    "provider": "Demo Electricity Board"
+  },
+  {
+    "consumerNumber": "4567890123",
+    "customerName": "Meena Srinivasan",
+    "amount": 2100,
+    "dueDate": "2026-12-22",
+    "status": "Paid",
+    "provider": "Demo Electricity Board"
+  },
+  {
+    "consumerNumber": "5678901234",
+    "customerName": "Suresh Gowda",
+    "amount": 990,
+    "dueDate": "2026-12-28",
+    "status": "Unpaid",
+    "provider": "Demo Electricity Board"
+  }
+]
